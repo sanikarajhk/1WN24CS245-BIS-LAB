@@ -1,0 +1,56 @@
+
+import numpy as np
+import random
+
+# Step 1: Define fitness function
+def fitness(x):
+    L, W = x
+    return 100 - (L-5)**2 - (W-3)**2
+
+# Step 2: Initialize parameters
+n = 10
+iterations = 50
+pa = 0.25
+
+# Step 3: Create random nests
+nests = np.random.uniform(1, 10, (n, 2))
+
+# Find best nest
+best = nests[np.argmax([fitness(x) for x in nests])].copy()
+
+# Step 4: Cuckoo Search
+for t in range(iterations):
+
+    for i in range(n):
+
+        # Step 5: Generate new solution using random flight
+        new = nests[i] + np.random.normal(0, 1, 2)
+
+        # Keep values within limits
+        new = np.clip(new, 1, 10)
+
+        # Choose a random nest
+        j = random.randint(0, n-1)
+
+        # Replace nest if new solution is better
+        if fitness(new) > fitness(nests[j]):
+            nests[j] = new
+
+    # Step 6: Abandon worst nests
+    for i in range(n):
+        if random.random() < pa:
+            nests[i] = np.random.uniform(1, 10, 2)
+
+    # Step 7: Update best solution
+    current_best = nests[
+        np.argmax([fitness(x) for x in nests])
+    ]
+
+    if fitness(current_best) > fitness(best):
+        best = current_best.copy()
+
+# Step 8: Display result
+print("Best Antenna Parameters")
+print("Length:", round(best[0], 2), "cm")
+print("Width:", round(best[1], 2), "cm")
+print("Maximum Performance:", round(fitness(best), 2))
