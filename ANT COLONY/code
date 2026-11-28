@@ -1,0 +1,111 @@
+
+import numpy as np
+import random
+
+# Step 1: Define campus locations
+cities = {
+    "Main Gate": (0, 0),
+    "Library": (2, 3),
+    "Science Lab": (5, 4),
+    "Computer Lab": (6, 1),
+    "Canteen": (3, 1)
+}
+
+names = list(cities.keys())
+N = len(names)
+
+# Step 2: Calculate distances
+distance = np.zeros((N, N))
+
+for i in range(N):
+    for j in range(N):
+        x1, y1 = cities[names[i]]
+        x2, y2 = cities[names[j]]
+
+        distance[i][j] = np.sqrt(
+            (x2-x1)**2 + (y2-y1)**2
+        )
+
+# Step 3: Initialize ACO parameters
+ants = 10
+iterations = 50
+alpha = 1
+beta = 2
+rho = 0.5
+
+pheromone = np.ones((N, N))
+
+best_route = None
+best_distance = float("inf")
+
+# Step 4: ACO algorithm
+for iteration in range(iterations):
+
+    all_routes = []
+
+    for ant in range(ants):
+
+        route = [0]
+        unvisited = list(range(1, N))
+
+        # Visit all cities
+        while unvisited:
+
+            current = route[-1]
+
+            probabilities = []
+
+            for city in unvisited:
+                p = (pheromone[current][city] ** alpha) * (
+                    (1 / distance[current][city]) ** beta
+                )
+                probabilities.append(p)
+
+            # Select next city
+            probabilities = np.array(probabilities)
+            probabilities = probabilities / sum(probabilities)
+
+            next_city = random.choices(
+                unvisited,
+                weights=probabilities
+            )[0]
+
+            route.append(next_city)
+            unvisited.remove(next_city)
+
+        # Return to starting point
+        route.append(0)
+
+        # Calculate total distance
+        total = 0
+
+        for i in range(len(route)-1):
+            total += distance[route[i]][route[i+1]]
+
+        all_routes.append((route, total))
+
+        # Update best route
+        if total < best_distance:
+            best_distance = total
+            best_route = route.copy()
+
+    # Step 5: Evaporate pheromones
+    pheromone *= (1 - rho)
+
+    # Step 6: Add new pheromones
+    for route, total in all_routes:
+
+        for i in range(len(route)-1):
+            a = route[i]
+            b = route[i+1]
+
+            pheromone[a][b] += 1 / total
+            pheromone[b][a] += 1 / total
+
+# Step 7: Display result
+print("Best Campus Route:")
+
+for city in best_route:
+    print(names[city], end=" -> ")
+
+print("\nShortest Distance:", round(best_distance, 2))
