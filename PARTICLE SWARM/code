@@ -1,0 +1,71 @@
+
+import numpy as np
+
+# Step 1: Define objective function
+def distance(position):
+    x, y = position
+    return np.sqrt((10-x)**2 + (10-y)**2)
+
+# Step 2: Initialize parameters
+particles = 10
+iterations = 50
+
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+
+# Step 3: Initialize particle positions and velocities
+positions = np.random.uniform(0, 10, (particles, 2))
+velocities = np.random.uniform(-1, 1, (particles, 2))
+
+# Step 4: Find personal best and global best
+pbest = positions.copy()
+
+pbest_value = np.array([
+    distance(p) for p in positions
+])
+
+best_index = np.argmin(pbest_value)
+
+gbest = pbest[best_index].copy()
+gbest_value = pbest_value[best_index]
+
+# Step 5: PSO algorithm
+for i in range(iterations):
+
+    for j in range(particles):
+
+        r1 = np.random.rand(2)
+        r2 = np.random.rand(2)
+
+        # Update velocity
+        velocities[j] = (
+            w * velocities[j]
+            + c1 * r1 * (pbest[j] - positions[j])
+            + c2 * r2 * (gbest - positions[j])
+        )
+
+        # Update position
+        positions[j] = positions[j] + velocities[j]
+
+        # Keep coordinates within limits
+        positions[j] = np.clip(positions[j], 0, 10)
+
+        # Calculate distance
+        current = distance(positions[j])
+
+        # Update personal best
+        if current < pbest_value[j]:
+            pbest[j] = positions[j].copy()
+            pbest_value[j] = current
+
+    # Update global best
+    best_index = np.argmin(pbest_value)
+
+    if pbest_value[best_index] < gbest_value:
+        gbest = pbest[best_index].copy()
+        gbest_value = pbest_value[best_index]
+
+# Step 6: Display result
+print("Best Delivery Coordinates:", gbest)
+print("Shortest Distance:", gbest_value)
