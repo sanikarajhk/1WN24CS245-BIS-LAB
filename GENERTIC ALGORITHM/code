@@ -1,0 +1,95 @@
+import random
+
+# Step 1: Define subjects and time slots
+subjects = ["Maths", "Physics", "Chemistry",
+            "Python", "English"]
+
+days = ["Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday"]
+
+times = ["9-10 AM", "10-11 AM", "11-12 PM"]
+
+# Step 2: Initialize GA parameters
+POPULATION_SIZE = 10
+GENERATIONS = 50
+MUTATION_RATE = 0.1
+
+# Step 3: Create random timetable
+def create_timetable():
+    timetable = []
+    for subject in subjects:
+        day = random.choice(days)
+        time = random.choice(times)
+        timetable.append((subject, day, time))
+    return timetable
+
+# Step 4: Calculate fitness
+def fitness(timetable):
+    clashes = 0
+
+    for i in range(len(timetable)):
+        for j in range(i + 1, len(timetable)):
+            # Check whether two subjects
+            # are scheduled at the same time
+            if (timetable[i][1] == timetable[j][1]
+                and timetable[i][2] == timetable[j][2]):
+                clashes += 1
+
+    return 100 - (clashes * 20)
+
+# Step 5: Selection
+def selection(population):
+    population.sort(key=fitness, reverse=True)
+    return population[:2]
+
+# Step 6: Crossover
+def crossover(parent1, parent2):
+    point = random.randint(1, len(subjects) - 1)
+
+    child = parent1[:point] + parent2[point:]
+
+    return child
+
+# Step 7: Mutation
+def mutation(timetable):
+    if random.random() < MUTATION_RATE:
+        index = random.randint(0, len(subjects) - 1)
+
+        timetable[index] = (
+            timetable[index][0],
+            random.choice(days),
+            random.choice(times)
+        )
+
+    return timetable
+
+# Step 8: Initialize population
+population = [
+    create_timetable()
+    for _ in range(POPULATION_SIZE)
+]
+
+# Step 9: Genetic Algorithm
+for generation in range(GENERATIONS):
+
+    new_population = []
+
+    parents = selection(population)
+
+    while len(new_population) < POPULATION_SIZE:
+        child = crossover(parents[0], parents[1])
+        child = mutation(child)
+        new_population.append(child)
+
+    population = new_population
+
+# Step 10: Find best timetable
+best = max(population, key=fitness)
+
+print("\nOptimized Timetable")
+print("-------------------")
+
+for subject, day, time in best:
+    print(subject, ":", day, "-", time)
+
+print("\nFitness Score:", fitness(best))
